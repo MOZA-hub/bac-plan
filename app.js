@@ -33,6 +33,7 @@
     'إنجليزي':               {v:'--c-eng',   ic:'i-globe'},
     'تاريخ':                 {v:'--c-hist',  ic:'i-column'},
     'برمجة':                 {v:'--c-prog',  ic:'i-code'},
+    'كيمياء':                {v:'--c-ger',   ic:'i-calc'},
     'ثقافة مالية':           {v:'--c-ger',   ic:'i-calc'},
     'مراجعة':                {v:'--c-phil',  ic:'i-spark'},
     'مصطلحات':               {v:'--c-math',  ic:'i-book'}
@@ -133,6 +134,70 @@
   if (!(typeof S.restDay === 'number' && S.restDay >= 0 && S.restDay <= 6)) S.restDay = null;
   if (!(typeof S.hoursPerSubject === 'number' && S.hoursPerSubject >= 1 && S.hoursPerSubject <= 6)) S.hoursPerSubject = 2.5;
   if (S.setupDone !== true) S.setupDone = false;
+  if (!S.slotMap || typeof S.slotMap !== 'object') S.slotMap = {};
+
+
+  /* ---------- 10.6 مادة كل شق في كل يوم ---------- */
+  function trackSubjects(){
+    return ['عربي', 'إنجليزي', 'تاريخ', SPEC_LIST[S.spec === 'chem' ? 'chem' : 'prog'].name];
+  }
+  function defaultSubject(side, day){ return day[side][0]; }
+  function defaultTopic(side, day){ return day[side][1]; }
+  function slotMapResolved(){
+    var map = {}, allowed = trackSubjects();
+    PLAN.forEach(function (day) {
+      ['a', 'b'].forEach(function (side) {
+        var k = day.d + side;
+        var v = (S.slotMap && typeof S.slotMap[k] === 'string') ? S.slotMap[k] : defaultSubject(side, day);
+        if (allowed.indexOf(v) < 0) v = defaultSubject(side, day);
+        map[k] = v;
+      });
+    });
+    return map;
+  }
+  function topicPools(){
+    var pools = {};
+    PLAN.forEach(function (day) {
+      ['a', 'b'].forEach(function (side) {
+        var sub = defaultSubject(side, day);
+        if (!pools[sub]) pools[sub] = [];
+        pools[sub].push(defaultTopic(side, day));
+      });
+    });
+    return pools;
+  }
+  function slotSubject(side, day){ return slotMapResolved()[day.d + side]; }
+  function slotTopic(side, day){
+    var map = slotMapResolved(), sub = map[day.d + side];
+    var pool = topicPools()[sub] || [];
+    if (!pool.length) return defaultTopic(side, day);
+    var count = 0, stop = false;
+    PLAN.forEach(function (dd) {
+      ['a', 'b'].forEach(function (sd) {
+        if (stop) return;
+        if (dd.d === day.d && sd === side) { stop = true; return; }
+        if (map[dd.d + sd] === sub) count++;
+      });
+    });
+    return pool[count % pool.length];
+  }
+  function subjectSelect(day, side, cur){
+    var opts = trackSubjects().map(function (s) {
+      return '<option value="' + s + '"' + (s === cur ? ' selected' : '') + '>' + s + '</option>';
+    }).join('');
+    return '<select class="subj-sel" data-day="' + day.d + '" data-side="' + side + '" ' +
+      'aria-label="مادة الشق ' + (side === 'a' ? 'الأول' : 'التاني') + '">' + opts + '</select>';
+  }
+  function setSlotSubject(dayNum, side, sub){
+    if (!S.slotMap || typeof S.slotMap !== 'object') S.slotMap = {};
+    var day = PLAN[dayNum - 1];
+    if (!day) return;
+    if (sub === defaultSubject(side, day)) delete S.slotMap[dayNum + side];
+    else S.slotMap[dayNum + side] = sub;
+    save();
+    renderPlan(); renderTimer(); bellState();
+    toast('اتغيرت مادة اليوم ' + dayNum + ' — تقدّمك زي ما هو', 3500);
+  }
 
   /* ---------- 10.5 إعداد الخطة (وقت البداية، يوم الراحة، التخصص، ساعات المادة) ---------- */
   var SPEC_LIST = {
@@ -237,8 +302,14 @@
     if (r) S.restDay = r.value === '' ? null : parseInt(r.value, 10);
     S.hoursPerSubject = curHours();
     var sb = $('#setup-spec .seg-btn.on');
+    var prevSpec = S.spec;
     S.spec = (sb && sb.getAttribute('data-spec') === 'chem') ? 'chem' : 'prog';
     S.setupDone = true;
+    if (prevSpec !== S.spec && S.slotMap) {
+      var oldName = SPEC_LIST[prevSpec === 'chem' ? 'chem' : 'prog'].name;
+      var newName = SPEC_LIST[S.spec === 'chem' ? 'chem' : 'prog'].name;
+      Object.keys(S.slotMap).forEach(function (k) { if (S.slotMap[k] === oldName) S.slotMap[k] = newName; });
+    }
     S.len = partMinutes('s');
     applySpec(); refreshPartLabels();
     if (!T.running) setPhase('focus', S.len, false);
@@ -263,6 +334,13 @@
     if (S.setupDone) return;
     if (!canUse()) return;
     openSetup();
+  }
+  function wireSlotSelect(){
+    document.addEventListener('change', function (ev) {
+      var sel = ev.target;
+      if (!sel || !sel.classList || !sel.classList.contains('subj-sel')) return;
+      setSlotSubject(parseInt(sel.getAttribute('data-day'), 10), sel.getAttribute('data-side'), sel.value);
+    });
   }
   function wireSetup(){
     var el = setupEl();
@@ -291,8 +369,8 @@
   var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
   function clamp(v, a, b){ return Math.min(b, Math.max(a, v)); }
   function keyOf(d, side, part){ return d + side + part; }
-  function subjectOf(side, day){ return day[side][0]; }
-  function topicOf(side, day){ return day[side][1]; }
+  function subjectOf(side, day){ return slotSubject(side, day); }
+  function topicOf(side, day){ return slotTopic(side, day); }
   function subjStyle(name){
     var m = SUBJECTS[name] || {v:'--c-ar', ic:'i-book'};
     return 'style="--c:var(' + m.v + ')"';
@@ -396,7 +474,7 @@
     ['s', 'h'].forEach(function (p) { if (S.done[keyOf(day.d, side, p)]) n++; });
     return '<article class="subj-card" ' + subjStyle(name) + '>' +
       '<div class="subj-head">' +
-        '<div><h4 class="subj-name">' + name + '</h4><p class="subj-day">اليوم ' + day.d + ' · ' + n + '/2</p></div>' +
+        '<div>' + subjectSelect(day, side, name) + '<p class="subj-day">اليوم ' + day.d + ' · ' + n + '/2</p></div>' +
         '<span class="subj-ic">' + subjIcon(name) + '</span>' +
       '</div>' +
       '<p class="subj-topic">' + topic + '</p>' +
@@ -544,7 +622,7 @@
   function renderTimerControls(){
     var segS = $('#seg-subject');
     var day = PLAN[currentDay() - 1];
-    if (!segS.getAttribute('data-built')) {
+    if (true) {
       segS.innerHTML = MAIN_SIDES.map(function (s) {
         return '<button class="seg-btn' + (s === T.subj ? ' on' : '') + '" type="button" data-subj="' + s + '">' + subjectOf(s, day) + '</button>';
       }).join('');
@@ -896,11 +974,7 @@
   }
   function renderPrice(){
     var priceEl = $('#lock-price'), note = $('#lock-note'), on = promoOn();
-    var pv = priceNow(), hasPrice = (pv != null);
-    if (priceEl) { priceEl.innerHTML = hasPrice ? String(pv) + ' <small>' + CONFIG.currency + '</small>' : ''; }
-    var line = $('#lock-price-line'), none = $('#lock-free-line');
-    if (line) line.hidden = !hasPrice;
-    if (none) none.hidden = hasPrice;
+    if (priceEl) { var pv = priceNow(); priceEl.hidden = (pv == null); priceEl.innerHTML = (pv == null) ? '' : pv + ' <small>' + CONFIG.currency + '</small>'; }
     if (note) {
       note.hidden = !on;
       if (on) note.textContent = 'سعر الإطلاق لحد ' + promoLabel() + '، وبعدها يرجع ' + CONFIG.price + ' ' + CONFIG.currency + '.';
@@ -1062,6 +1136,7 @@
   renderTrial();
   setInterval(function () { renderTrial(); renderPrice(); }, 15000);
   wireSetup();
+  wireSlotSelect();
   maybeSetup();
   setInterval(checkBell, 30000);
   if (S.imported) { toast('نقلت تقدمك من النسخة القديمة'); }
