@@ -1,5 +1,5 @@
 /* خطة المذاكرة — service worker */
-var VERSION = 'bacp-v4';
+var VERSION = 'bacp-v5';
 var SHELL = [
   './', 'index.html', 'styles.css?v=13', 'app.js?v=13', 'manifest.webmanifest',
   'hero.jpg', 'icon.svg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'
