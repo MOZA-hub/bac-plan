@@ -150,8 +150,8 @@
   var S = loadState();
 
   /* --- إعدادات الخطة: قيم آمنة للمستخدمين القدامى --- */
-  if (!S.track || !TRACKS[S.track]) S.track = 'eng';
-  if (!S.spec || TRACKS[S.track].specs.indexOf(S.spec) < 0) S.spec = TRACKS[S.track].specs[0];
+  if (['eng','med','biz','arts'].indexOf(S.track) < 0) S.track = 'eng';
+  if (typeof S.spec !== 'string' || !S.spec) S.spec = 'prog';
   if (!(typeof S.restDay === 'number' && S.restDay >= 0 && S.restDay <= 6)) S.restDay = null;
   if (!(typeof S.hoursPerSubject === 'number' && S.hoursPerSubject >= 1 && S.hoursPerSubject <= 6)) S.hoursPerSubject = 2.5;
   if (S.setupDone !== true) S.setupDone = false;
