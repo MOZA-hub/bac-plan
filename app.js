@@ -327,14 +327,17 @@
   function openSetup(){
     var el = setupEl();
     if (!el) return;
-    var t = $('#setup-time'); if (t) t.value = S.startTime || '17:00';
-    var sd = $('#setup-start'); if (sd) sd.value = S.start || '';
-    var r = $('#setup-rest'); if (r) r.value = (typeof S.restDay === 'number') ? String(S.restDay) : '';
-    setSetupSeg('#setup-spec', 'data-spec', S.spec === 'chem' ? 'chem' : 'prog');
-    setSetupSeg('#setup-hours', 'data-hours', String(S.hoursPerSubject || 2.5));
-    updateSetupHint();
     el.hidden = false;
     document.body.classList.add('locked');
+    try {
+      wireSetup();
+      var t = $('#setup-time'); if (t) t.value = S.startTime || '17:00';
+      var sd = $('#setup-start'); if (sd) sd.value = S.start || '';
+      var r = $('#setup-rest'); if (r) r.value = (typeof S.restDay === 'number') ? String(S.restDay) : '';
+      setSetupSeg('#setup-spec', 'data-spec', S.spec === 'chem' ? 'chem' : 'prog');
+      setSetupSeg('#setup-hours', 'data-hours', String(S.hoursPerSubject || 2.5));
+      updateSetupHint();
+    } catch (e) {}
   }
   function closeSetup(){
     var el = setupEl();
@@ -390,7 +393,8 @@
   }
   function wireSetup(){
     var el = setupEl();
-    if (!el) return;
+    if (!el || el.getAttribute('data-wired')) return;
+    el.setAttribute('data-wired', '1');
     var saveBtn = $('#setup-save');
     if (saveBtn) saveBtn.addEventListener('click', saveSetup);
     $$('#setup-spec .seg-btn').forEach(function (b) {
@@ -1202,6 +1206,7 @@
   wireSetup();
   wireSlotSelect();
   maybeSetup();
+  setTimeout(function () { try { wireSetup(); maybeSetup(); } catch (e) {} }, 350);
   setInterval(checkBell, 30000);
   if (S.imported) { toast('نقلت تقدمك من النسخة القديمة'); }
 
