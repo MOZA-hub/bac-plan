@@ -41,7 +41,7 @@
   var LIGHT_SIDES = ['g', 'n', 'p'];
   var LIGHT_FLAG = {g:'مش في المجموع', n:'مراجعة سريعة', p:'مصطلحات'};
   var ALL_SIDES = ['a', 'b', 'g', 'n', 'p'];
-  var PART_LABEL = {s:'شرح · ساعة ونص', h:'حل · ساعة'};
+  var PART_LABEL = {s:'شرح', h:'حل'};
   var PART_SHORT = {s:'شرح', h:'حل'};
   var LENS = [15, 25, 45, 50, 60, 90];
   var DAY_TICKS = 10;
@@ -87,7 +87,7 @@
     if (typeof o.start === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(o.start)) st.start = o.start;
     if (typeof o.startTime === 'string' && /^\d{1,2}:\d{2}$/.test(o.startTime)) st.startTime = o.startTime;
     if (o.theme === 'light' || o.theme === 'dark') st.theme = o.theme;
-    if (typeof o.len === 'number' && LENS.indexOf(o.len) >= 0) st.len = o.len;
+    if (typeof o.len === 'number' && o.len >= 5 && o.len <= 240) st.len = o.len;
     if (typeof o.rollover === 'boolean') st.rollover = o.rollover;
     if (o.bellMode === 'notify' || o.bellMode === 'page') st.bellMode = o.bellMode;
     if (typeof o.reminder === 'boolean') st.reminder = o.reminder;
@@ -127,6 +127,162 @@
   }
 
   var S = loadState();
+
+  /* --- إعدادات الخطة: قيم آمنة للمستخدمين القدامى --- */
+  if (S.spec !== 'chem' && S.spec !== 'prog') S.spec = 'prog';
+  if (!(typeof S.restDay === 'number' && S.restDay >= 0 && S.restDay <= 6)) S.restDay = null;
+  if (!(typeof S.hoursPerSubject === 'number' && S.hoursPerSubject >= 1 && S.hoursPerSubject <= 6)) S.hoursPerSubject = 2.5;
+  if (S.setupDone !== true) S.setupDone = false;
+
+  /* ---------- 10.5 إعداد الخطة (وقت البداية، يوم الراحة، التخصص، ساعات المادة) ---------- */
+  var SPEC_LIST = {
+    prog: {name:'برمجة', topics: [
+    'الفصل 1: مقدمة في الذكاء الاصطناعي (الدرس 1–3)',
+    'الفصل 1: تطبيقات الذكاء الاصطناعي وأخلاقياته (الدرس 4–5)',
+    'الفصل 2: أساسيات البرمجة بلغة بايثون (الدرس 1–3)',
+    'الفصل 2: المتغيرات والمدخلات والمخرجات (الدرس 4–6)',
+    'الفصل 2: الشروط والتكرار (الدرس 7–9)',
+    'الفصل 3: الدوال والمكتبات (الدرس 1–4)',
+    'الفصل 4: هيكلة البيانات: القوائم والقواميس (الدرس 1–4)',
+    'الفصل 5: تحليل البيانات بـ pandas (الدرس 1–4)',
+    'الفصل 6: مقدمة تعلّم الآلة (الدرس 1–3)',
+    'الفصل 7: مشروع تطبيقي + مراجعة الفصول 1–7'
+  ]},
+    chem: {name:'كيمياء', topics: [
+    'ف١ حالات المادة: تغيرات الحالة واتزان السائل والبخار',
+    'ف١ مخطط الطور وقوانين الغازات',
+    'ف١ معادلة الغاز المثالي والضغط الكلي والجزئي',
+    'ف١ الغاز المثالي والحقيقي وخصائص المحاليل',
+    'ف١ ارتفاع الغليان وانخفاض التجمد والضغط الأسموزي والغرويات',
+    'ف١ بنية البلورات الفلزية والأيونية + مراجعة ف١',
+    'ف٢ التغير والاتزان: التفاعلات وتغيرات الإنثالبي وقانون هس',
+    'ف٢ الخلية الكهروكيميائية والتفاعلات عند الأقطاب والتحليل الكهربائي',
+    'ف٢ سرعة التفاعل والعوامل المؤثرة والاتزان الكيميائي ومبدأ لوشاتيليه',
+    'ف٢ الاتزان الأيوني والأملاح والمحاليل المائية وحاصل الإذابة + مراجعة ف٢'
+  ]}
+  };
+  function specFor(dayNum){
+    /* السيم بتاع اختيار المادة لكل يوم: لو اتقرر إن الطالب يختار مادة كل يوم،
+       بيتحط هنا override لكل يوم (S.perDay[dayNum]) وبس. */
+    return S.spec === 'chem' ? 'chem' : 'prog';
+  }
+  function applySpec(){
+    PLAN.forEach(function (day) {
+      if (day.d % 2 === 0) return;
+      var key = specFor(day.d);
+      var list = SPEC_LIST[key].topics;
+      var idx = Math.floor(day.d / 2);
+      if (list[idx]) day.b = [SPEC_LIST[key].name, list[idx]];
+    });
+  }
+  function fmtMins(m){
+    m = Math.round(m || 0);
+    var h = Math.floor(m / 60), r = m % 60;
+    var hs = h === 0 ? '' : (h === 1 ? 'ساعة' : h === 2 ? 'ساعتين' : h + ' ساعات');
+    var rs = r === 0 ? '' : (r === 1 ? 'دقيقة' : r === 2 ? 'دقيقتين' : r + ' دقيقة');
+    if (hs && rs) return hs + ' و' + rs;
+    return hs || rs;
+  }
+  function partMinutes(p){
+    var m = Math.round((S.hoursPerSubject || 2.5) * 60);
+    var s = Math.round(m * 0.6);
+    return p === 's' ? s : (m - s);
+  }
+  function lensList(){
+    var out = [partMinutes('s'), partMinutes('h')];
+    [15, 25, 45, 50, 60, 90].forEach(function (n) { if (out.indexOf(n) < 0) out.push(n); });
+    out.sort(function (a, b) { return a - b; });
+    return out;
+  }
+  function refreshPartLabels(){
+    PART_LABEL.s = 'شرح · ' + fmtMins(partMinutes('s'));
+    PART_LABEL.h = 'حل · ' + fmtMins(partMinutes('h'));
+  }
+  function setupEl(){ return $('#setup'); }
+  function curHours(){
+    var b = $('#setup-hours .seg-btn.on');
+    var v = b ? parseFloat(b.getAttribute('data-hours')) : (S.hoursPerSubject || 2.5);
+    return isFinite(v) && v >= 1 && v <= 6 ? v : 2.5;
+  }
+  function setSetupSeg(sel, attr, val){
+    $$(sel + ' .seg-btn').forEach(function (b) {
+      b.classList.toggle('on', b.getAttribute(attr) === String(val));
+    });
+  }
+  function updateSetupHint(){
+    var h = $('#setup-hint');
+    if (!h) return;
+    var m = Math.round(curHours() * 60), s = Math.round(m * 0.6);
+    h.textContent = fmtMins(m) + ' للمادة = ' + fmtMins(s) + ' شرح + ' + fmtMins(m - s) + ' حل، وبتتكرر مع المادتين.';
+  }
+  function openSetup(){
+    var el = setupEl();
+    if (!el) return;
+    var t = $('#setup-time'); if (t) t.value = S.startTime || '17:00';
+    var r = $('#setup-rest'); if (r) r.value = (typeof S.restDay === 'number') ? String(S.restDay) : '';
+    setSetupSeg('#setup-spec', 'data-spec', S.spec === 'chem' ? 'chem' : 'prog');
+    setSetupSeg('#setup-hours', 'data-hours', String(S.hoursPerSubject || 2.5));
+    updateSetupHint();
+    el.hidden = false;
+    document.body.classList.add('locked');
+  }
+  function closeSetup(){
+    var el = setupEl();
+    if (el) el.hidden = true;
+    if (canUse()) document.body.classList.remove('locked');
+  }
+  function saveSetup(){
+    var t = $('#setup-time'), r = $('#setup-rest');
+    if (t && t.value) S.startTime = t.value;
+    if (r) S.restDay = r.value === '' ? null : parseInt(r.value, 10);
+    S.hoursPerSubject = curHours();
+    var sb = $('#setup-spec .seg-btn.on');
+    S.spec = (sb && sb.getAttribute('data-spec') === 'chem') ? 'chem' : 'prog';
+    S.setupDone = true;
+    S.len = partMinutes('s');
+    applySpec(); refreshPartLabels();
+    if (!T.running) setPhase('focus', S.len, false);
+    save();
+    closeSetup();
+    refresh(); renderTimer(); bellState();
+    if (typeof renderGate === 'function') renderGate();
+    if (typeof renderTrial === 'function') renderTrial();
+    toast('الخطة اتظبطت — بالتوفيق!', 4000);
+  }
+  function canUse(){
+    try {
+      if (typeof gateOpen === 'function' && !gateOpen()) return false;
+      if (typeof isUnlocked === 'function' && isUnlocked()) return true;
+      if (typeof trialLeft === 'function') return trialLeft() > 0;
+    } catch (e) {}
+    return true;
+  }
+  function maybeSetup(){
+    var el = setupEl();
+    if (!el || el.hidden === false) return;
+    if (S.setupDone) return;
+    if (!canUse()) return;
+    openSetup();
+  }
+  function wireSetup(){
+    var el = setupEl();
+    if (!el) return;
+    var saveBtn = $('#setup-save');
+    if (saveBtn) saveBtn.addEventListener('click', saveSetup);
+    $$('#setup-spec .seg-btn').forEach(function (b) {
+      b.addEventListener('click', function () {
+        setSetupSeg('#setup-spec', 'data-spec', b.getAttribute('data-spec'));
+      });
+    });
+    $$('#setup-hours .seg-btn').forEach(function (b) {
+      b.addEventListener('click', function () {
+        setSetupSeg('#setup-hours', 'data-hours', b.getAttribute('data-hours'));
+        updateSetupHint();
+      });
+    });
+    var btn = $('#btn-setup');
+    if (btn) btn.addEventListener('click', openSetup);
+  }
   function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
   save();
 
@@ -146,11 +302,26 @@
     return '<svg><use href="#' + m.ic + '"/></svg>';
   }
   function startDate(){ return parseISO(S.start); }
-  function dateOfDay(d){ var x = startDate(); x.setDate(x.getDate() + d - 1); return x; }
+  function restDay(){ return (typeof S.restDay === 'number' && S.restDay >= 0 && S.restDay <= 6) ? S.restDay : null; }
+  function studyDates(){
+    var out = [], x = startDate(), r = restDay();
+    while (out.length < PLAN.length) {
+      if (r === null || x.getDay() !== r) out.push(new Date(x.getTime()));
+      x.setDate(x.getDate() + 1);
+    }
+    return out;
+  }
+  function dateOfDay(d){ return studyDates()[Math.max(0, Math.min(PLAN.length, d) - 1)]; }
   function todayIndex(){
     var s = startDate(); s.setHours(0, 0, 0, 0);
     var n = new Date(); n.setHours(0, 0, 0, 0);
-    return Math.floor((n - s) / 86400000) + 1;
+    var today = new Date(n.getTime()).getTime();
+    var dates = studyDates(), idx = 0;
+    for (var i = 0; i < dates.length; i++) {
+      var dd = new Date(dates[i].getTime()); dd.setHours(0, 0, 0, 0);
+      if (dd.getTime() <= today) idx = i + 1;
+    }
+    return Math.max(1, idx);
   }
   function currentDay(){ return clamp(todayIndex(), 1, 20); }
   function fmtDate(d){ return DAY_NAMES[d.getDay()] + ' ' + d.getDate() + ' ' + MONTH_NAMES[d.getMonth()]; }
@@ -381,7 +552,7 @@
     }
     $$('#seg-subject .seg-btn').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-subj') === T.subj); });
     $$('#seg-part .seg-btn').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-part') === T.part); });
-    var lenHtml = LENS.map(function (n) {
+    var lenHtml = lensList().map(function (n) {
       return '<button class="chip' + (n === S.len ? ' on' : '') + '" type="button" data-len="' + n + '">' + n + 'د</button>';
     }).join('');
     $('#seg-len').innerHTML = lenHtml;
@@ -450,7 +621,7 @@
     var rows = [], partIndex = 0;
     ['a', 'b'].forEach(function (side) {
       ['s', 'h'].forEach(function (p) {
-        var mins = p === 's' ? 90 : 60;
+        var mins = partMinutes(p);
         rows.push({cls:'', name:PART_SHORT[p] + ' ' + subjectOf(side, day), at:new Date(t.getTime()), mins:mins});
         t = new Date(t.getTime() + mins * 60000);
         partIndex++;
@@ -672,6 +843,7 @@
       document.body.classList.add('locked');
       lock.hidden = false;
     }
+    maybeSetup();
   }
   function normCode(v){ return String(v || '').replace(/\s+/g, '').toUpperCase(); }
   function sha256Hex(text){
@@ -879,6 +1051,8 @@
   document.addEventListener('visibilitychange', function () { if (!document.hidden) { bellNote(); checkBell(); renderTrial(); } });
 
   /* ---------- 11. الإقلاع ---------- */
+  applySpec();
+  refreshPartLabels();
   applyTheme();
   setPhase('focus', S.len, false);
   refresh();
@@ -887,6 +1061,8 @@
   wireLock();
   renderTrial();
   setInterval(function () { renderTrial(); renderPrice(); }, 15000);
+  wireSetup();
+  maybeSetup();
   setInterval(checkBell, 30000);
   if (S.imported) { toast('نقلت تقدمك من النسخة القديمة'); }
 

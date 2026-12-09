@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=21">
+<link rel="stylesheet" href="styles.css?v=22">
 </head>
 <body>
 
@@ -256,6 +256,7 @@
         </label>
       </div>
       <p class="fineprint">تقدّمك محفوظ على الجهاز ده لوحده، ومش بيتزامن بين الموبايل واللابتوب.</p>
+      <button class="btn" type="button" id="btn-setup"><svg class="ic"><use href="#i-spark"/></svg><span>إعدادات الخطة</span></button>
       <button class="btn danger" type="button" id="btn-reset-progress"><svg class="ic"><use href="#i-reset"/></svg><span>مسح التقدم</span></button>
       <p class="fineprint" id="bell-note">جرس التنبيه فوق بيوصلك 30 دقيقة قبل ميعاد المذاكرة. دوسي عليه عشان تشغليه، وهقولك على طول إذا كان المتصفح سامح بالإشعارات ولا لأ.</p>
     </article>
@@ -293,6 +294,55 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="app.js?v=21"></script>
+<script src="app.js?v=22"></script>
+
+  <div class="lock" id="setup" hidden>
+    <div class="lock-card setup-card">
+      <div class="lock-badge"><svg class="ic"><use href="#i-spark"/></svg></div>
+      <h2>ظبطي خطتك في دقيقة</h2>
+      <p class="lock-sub">الخطة بتتظبط على يومك، وتقدري تغيّريها في أي وقت من غير ما يضيع تقدّمك.</p>
+
+      <div class="setup-field">
+        <label class="setup-lbl" for="setup-time">بتبدأي مذاكرة الساعة كام؟</label>
+        <input class="setup-input" type="time" id="setup-time" value="17:00">
+      </div>
+
+      <div class="setup-field">
+        <label class="setup-lbl" for="setup-rest">عايزة يوم راحة في الأسبوع؟</label>
+        <select class="setup-input" id="setup-rest">
+          <option value="">مفيش يوم راحة — 20 يوم ورا بعض</option>
+          <option value="6">السبت</option>
+          <option value="0">الأحد</option>
+          <option value="1">الاثنين</option>
+          <option value="2">الثلاثاء</option>
+          <option value="3">الأربعاء</option>
+          <option value="4">الخميس</option>
+          <option value="5">الجمعة</option>
+        </select>
+      </div>
+
+      <div class="setup-field">
+        <span class="setup-lbl">مادة التخصص</span>
+        <div class="setup-seg" id="setup-spec">
+          <button class="seg-btn" type="button" data-spec="prog">البرمجة والذكاء الاصطناعي</button>
+          <button class="seg-btn" type="button" data-spec="chem">الكيمياء</button>
+        </div>
+      </div>
+
+      <div class="setup-field">
+        <span class="setup-lbl">كام ساعة للمادة في اليوم؟</span>
+        <div class="setup-seg" id="setup-hours">
+          <button class="seg-btn" type="button" data-hours="1.5">ساعة ونص</button>
+          <button class="seg-btn" type="button" data-hours="2">ساعتين</button>
+          <button class="seg-btn" type="button" data-hours="2.5">ساعتين ونص</button>
+          <button class="seg-btn" type="button" data-hours="3">٣ ساعات</button>
+        </div>
+        <p class="setup-hint" id="setup-hint"></p>
+      </div>
+
+      <button class="btn primary lock-btn" type="button" id="setup-save">يلا نبدأ</button>
+      <p class="lock-fine">الساعات بتتقسم على المادتين، وكل مادة عليها شرح وحل وتايمر.</p>
+    </div>
+  </div>
 </body>
 </html>
