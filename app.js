@@ -554,7 +554,7 @@
     fill.style.strokeDasharray = C.toFixed(1);
     fill.style.strokeDashoffset = (C * (1 - ticks / TOTAL_TICKS)).toFixed(1);
 
-    $('#chip-left').textContent = 'فاضل ' + (21 - d) + ' يوم';
+    $('#chip-left').textContent = 'فاضل ' + (PLAN.length + 1 - d) + ' يوم';
     var st = streak();
     $('#chip-streak').textContent = st + (st === 1 ? ' يوم' : ' يوم') + ' ورا بعض';
 
