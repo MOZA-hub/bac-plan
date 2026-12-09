@@ -70,8 +70,8 @@
   var DAY_NAMES = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
   var MONTH_NAMES = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 
-  var KEY = 'bac-plan.v1';
-  var OLD_KEY = 'bac-plan.v0';
+  var KEY = 'bac-plan.v1' + ((window.MOZA_TRACK && window.MOZA_TRACK !== 'eng') ? '.' + window.MOZA_TRACK : '');
+  var OLD_KEY = 'bac-plan.v0' + ((window.MOZA_TRACK && window.MOZA_TRACK !== 'eng') ? '.' + window.MOZA_TRACK : '');
 
   /* ---------- إعدادات نسخة المتجر (سطر واحد لكل حاجة) ---------- */
   var CONFIG = {
@@ -81,10 +81,10 @@
     storeUrl: null,                    /* null = زرار الشراء يفتح واتساب على طول */
     launch: {price: 80, endsAt: '2026-12-16T23:10:00+02:00'},   /* عرض الافتتاح: ساعتين يوم وبعدها يرجع 200 لوحده */
     whatsapp: '201276840850',          /* رقم معاذ على واتساب */
-    unlockHash: 'a55cc18a7b95fe6937437f51af07c0c6a77a9076ef6a75aaacf3a88c30d78079'   /* SHA-256 لكود الفتح */
+    unlockHash: (window.MOZA_UNLOCK_HASH || 'a55cc18a7b95fe6937437f51af07c0c6a77a9076ef6a75aaacf3a88c30d78079')   /* SHA-256 لكود الفتح */
   };
-  var TRIAL_KEY = 'bac-plan.trial';
-  var UNLOCK_KEY = 'bac-plan.unlocked';
+  var TRIAL_KEY = 'bac-plan.trial' + ((window.MOZA_TRACK && window.MOZA_TRACK !== 'eng') ? '.' + window.MOZA_TRACK : '');
+  var UNLOCK_KEY = 'bac-plan.unlocked' + ((window.MOZA_TRACK && window.MOZA_TRACK !== 'eng') ? '.' + window.MOZA_TRACK : '');
 
   /* ---------- 2. الحالة ---------- */
   function pad(n){ return String(n).padStart(2, '0'); }
@@ -1250,7 +1250,7 @@
         buy.setAttribute('rel', 'noopener');
         buy.textContent = 'اشتري الخطة';
       } else {
-        buy.setAttribute('href', 'https://wa.me/' + CONFIG.whatsapp + '?text=' + encodeURIComponent('عايزة أشتري خطة البكالوريا'));
+        buy.setAttribute('href', 'https://wa.me/' + CONFIG.whatsapp + '?text=' + encodeURIComponent('عايزة أشتري خطة البكالوريا' + (window.MOZA_TRACK_NAME ? ' — مسار ' + window.MOZA_TRACK_NAME : '')));
         buy.setAttribute('target', '_blank');
         buy.setAttribute('rel', 'noopener');
         buy.textContent = 'اطلبيها على واتساب';
