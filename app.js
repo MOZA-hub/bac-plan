@@ -186,8 +186,12 @@
     });
     return pools;
   }
-  function slotSubject(side, day){ return slotMapResolved()[day.d + side]; }
+  function slotSubject(side, day){
+    if (side !== 'a' && side !== 'b') return defaultSubject(side, day);
+    return slotMapResolved()[day.d + side];
+  }
   function slotTopic(side, day){
+    if (side !== 'a' && side !== 'b') return defaultTopic(side, day);
     var map = slotMapResolved(), sub = map[day.d + side];
     var pool = topicPools()[sub] || [];
     if (!pool.length) return defaultTopic(side, day);
@@ -325,7 +329,6 @@
     if (!el) return;
     var t = $('#setup-time'); if (t) t.value = S.startTime || '17:00';
     var sd = $('#setup-start'); if (sd) sd.value = S.start || '';
-    var sd = $('#setup-start'); if (sd) sd.value = S.start || '';
     var r = $('#setup-rest'); if (r) r.value = (typeof S.restDay === 'number') ? String(S.restDay) : '';
     setSetupSeg('#setup-spec', 'data-spec', S.spec === 'chem' ? 'chem' : 'prog');
     setSetupSeg('#setup-hours', 'data-hours', String(S.hoursPerSubject || 2.5));
@@ -341,7 +344,6 @@
   function saveSetup(){
     var t = $('#setup-time'), r = $('#setup-rest');
     if (t && t.value) S.startTime = t.value;
-    var sd = $('#setup-start'); if (sd && sd.value) S.start = sd.value;
     var sd = $('#setup-start'); if (sd && sd.value) S.start = sd.value;
     if (r) S.restDay = r.value === '' ? null : parseInt(r.value, 10);
     S.hoursPerSubject = curHours();
@@ -634,7 +636,6 @@
       var body = '';
       MAIN_SIDES.forEach(function (s) { body += subjectCard(day, s); });
       LIGHT_SIDES.forEach(function (s) { body += lightCard(day, s); });
-      if (day.d === 21) html += '<div class="block-head">البلوك التاني · 20 يوم</div>';
       if (day.d === 21) html += '<div class="block-head">البلوك التاني · 20 يوم</div>';
       html += '<article class="day' + (isOpen ? ' open' : '') + (day.d === now ? ' now' : '') + '" data-day="' + day.d + '">' +
         '<button class="day-head" type="button" data-day-toggle="' + day.d + '" aria-expanded="' + isOpen + '">' +
