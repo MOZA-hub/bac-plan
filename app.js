@@ -151,6 +151,7 @@
 
   /* --- إعدادات الخطة: قيم آمنة للمستخدمين القدامى --- */
   if (['eng','med','biz','arts'].indexOf(S.track) < 0) S.track = 'eng';
+  if (FORCED_TRACK) S.track = FORCED_TRACK;
   if (typeof S.spec !== 'string' || !S.spec) S.spec = 'prog';
   if (!(typeof S.restDay === 'number' && S.restDay >= 0 && S.restDay <= 6)) S.restDay = null;
   if (!(typeof S.hoursPerSubject === 'number' && S.hoursPerSubject >= 1 && S.hoursPerSubject <= 6)) S.hoursPerSubject = 2.5;
@@ -367,6 +368,7 @@
     arts: {name: 'الآداب والفنون', specs: ['psy', 'lang']}
   };
   var TRACK_ORDER = ['eng', 'med', 'biz', 'arts'];
+  var FORCED_TRACK = (typeof window !== 'undefined' && window.MOZA_TRACK && TRACKS[window.MOZA_TRACK]) ? window.MOZA_TRACK : null;
   function specEntry(id){
     if (SPEC_LIST[id]) return SPEC_LIST[id];
     return SPEC_EXTRA[id] || SPEC_LIST.prog;
@@ -540,6 +542,7 @@
     var tb = $('#setup-track .seg-btn.on');
     var prevName = specDef().name;
     if (tb) S.track = tb.getAttribute('data-track');
+    if (FORCED_TRACK) S.track = FORCED_TRACK;
     var sb = $('#setup-spec .seg-btn.on');
     var wanted = sb ? sb.getAttribute('data-spec') : null;
     S.spec = (wanted && TRACKS[S.track].specs.indexOf(wanted) >= 0) ? wanted : TRACKS[S.track].specs[0];
@@ -1401,7 +1404,7 @@
 
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js', {scope:'./'}).catch(function () {});
+      navigator.serviceWorker.register(window.MOZA_SW || 'sw.js', {scope: window.MOZA_SW_SCOPE || './'}).catch(function () {});
     });
   }
 })();
