@@ -151,7 +151,7 @@
 
   /* --- إعدادات الخطة: قيم آمنة للمستخدمين القدامى --- */
   if (['eng','med','biz','arts'].indexOf(S.track) < 0) S.track = 'eng';
-  if (window.MOZA_TRACK && TRACKS[window.MOZA_TRACK]) S.track = window.MOZA_TRACK;
+  if (['eng','med','biz','arts'].indexOf(window.MOZA_TRACK) >= 0) S.track = window.MOZA_TRACK;
   if (typeof S.spec !== 'string' || !S.spec) S.spec = 'prog';
   if (!(typeof S.restDay === 'number' && S.restDay >= 0 && S.restDay <= 6)) S.restDay = null;
   if (!(typeof S.hoursPerSubject === 'number' && S.hoursPerSubject >= 1 && S.hoursPerSubject <= 6)) S.hoursPerSubject = 2.5;
