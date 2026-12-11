@@ -478,7 +478,7 @@
     var h = $('#setup-hint');
     if (!h) return;
     var m = Math.round(curHours() * 60), s = Math.round(m * 0.6);
-    h.textContent = fmtMins(m) + ' للمادة = ' + fmtMins(s) + ' شرح + ' + fmtMins(m - s) + ' حل، وبتتكرر مع المادتين.';
+    h.textContent = 'اليوم كله ' + fmtMins(m * 2) + ': ' + fmtMins(m) + ' لكل مادة (' + fmtMins(s) + ' شرح + ' + fmtMins(m - s) + ' حل) × مادتين.';
   }
   function renderSpecButtons(){
     var box = $('#setup-spec');
@@ -1024,17 +1024,17 @@
     var el = $('#bell-note'); if (!el) return;
     var api = bellApi();
     if (!S.reminder) {
-      el.textContent = 'جرس التنبيه فوق بيوصلك 30 دقيقة قبل ميعاد المذاكرة. دوسي عليه عشان تشغليه، وهقولك على طول إذا كان المتصفح سامح بالإشعارات ولا لأ.';
+      el.textContent = 'جرس التنبيه فوق بيوصلك 15 دقيقة قبل ميعاد المذاكرة. دوسي عليه عشان تشغليه، وهقولك على طول إذا كان المتصفح سامح بالإشعارات ولا لأ.';
     } else if (api === 'granted' && bellMode() === 'notify') {
-      el.textContent = 'التنبيه شغال: بيوصلك إشعار 30 دقيقة قبل المذاكرة، والصفحة مفتوحة أو التطبيق في الخلفية. لو قفلتي التطبيق خالص مش هيوصلك.';
+      el.textContent = 'التنبيه شغال: بيوصلك إشعار 15 دقيقة قبل المذاكرة، والصفحة مفتوحة أو التطبيق في الخلفية. لو قفلتي التطبيق خالص مش هيوصلك.';
     } else {
-      el.textContent = 'التنبيه شغال بس جوه الصفحة: هتشوفي تنبيه 30 دقيقة قبل المذاكرة وانت فاتحة الصفحة. عشان يوصلك والتطبيق مقفول، افتحي اللينك في سفاري أو كروم واسمحي بالإشعارات، ولو على الآيفون ضيفي الصفحة على الشاشة الرئيسية.';
+      el.textContent = 'التنبيه شغال بس جوه الصفحة: هتشوفي تنبيه 15 دقيقة قبل المذاكرة وانت فاتحة الصفحة. عشان يوصلك والتطبيق مقفول، افتحي اللينك في سفاري أو كروم واسمحي بالإشعارات، ولو على الآيفون ضيفي الصفحة على الشاشة الرئيسية.';
     }
   }
   function bellState(){
     var b = $('#btn-bell');
     b.setAttribute('aria-pressed', S.reminder ? 'true' : 'false');
-    b.title = S.reminder ? 'التنبيه شغال — 30 دقيقة قبل المذاكرة' : 'تنبيه قبل المذاكرة — دوسي عشان تشغليه';
+    b.title = S.reminder ? 'التنبيه شغال — 15 دقيقة قبل المذاكرة' : 'تنبيه قبل المذاكرة — دوسي عشان تشغليه';
     bellNote();
   }
   function legacyNotify(title, body){
@@ -1073,7 +1073,7 @@
   function bellOn(mode, msg){
     S.reminder = true; S.bellMode = mode; save(); bellState();
     toast(msg, 7000);
-    if (mode === 'notify') showNotification('التنبيه شغال', 'هوصلك إشعار 30 دقيقة قبل ميعاد المذاكرة.');
+    if (mode === 'notify') showNotification('التنبيه شغال', 'هوصلك إشعار 15 دقيقة قبل ميعاد المذاكرة.');
   }
   function toggleBell(){
     if (S.reminder) {
@@ -1082,7 +1082,7 @@
       return;
     }
     var api = bellApi();
-    if (api === 'granted') { bellOn('notify', 'التنبيه شغال — هيوصلك إشعار 30 دقيقة قبل المذاكرة'); return; }
+    if (api === 'granted') { bellOn('notify', 'التنبيه شغال — هيوصلك إشعار 15 دقيقة قبل المذاكرة'); return; }
     if (api === 'none') {
       bellOn('page', 'الإشعارات مش متاحة في المتصفح ده، فهفكرك وانت فاتحة الصفحة. عشان يوصلك والتطبيق مقفول: افتحي اللينك في سفاري أو كروم، ولو على الآيفون ضيفي الصفحة على الشاشة الرئيسية الأول.');
       return;
@@ -1093,7 +1093,7 @@
     }
     toast('بنسأل المتصفح يسمح بالإشعارات… اختاري «السماح»', 5000);
     askPermission().then(function (p) {
-      if (p === 'granted') bellOn('notify', 'التنبيه شغال — هيوصلك إشعار 30 دقيقة قبل المذاكرة');
+      if (p === 'granted') bellOn('notify', 'التنبيه شغال — هيوصلك إشعار 15 دقيقة قبل المذاكرة');
       else if (p === 'denied') bellOn('page', 'الإشعارات مرفوضة، فهفكرك وانت فاتحة الصفحة. لو عايزة إشعار والتطبيق مقفول، اسمحي بيها من إعدادات الموقع.');
       else if (p === 'default') toast('لسه مستنية موافقتك على الإشعارات. بعد ما تسمحي، دوسي على الجرس تاني.', 7000);
       else bellOn('page', 'مش قادر أشغّل الإشعارات في المتصفح ده، فهفكرك وانت فاتحة الصفحة.');
@@ -1102,15 +1102,43 @@
   function checkBell(){
     if (!S.reminder) return;
     var s = startClock(), now = Date.now(), diff = s.getTime() - now;
-    if (!(diff > 0 && diff <= 30 * 60000)) return;
+    if (!(diff > 0 && diff <= 15 * 60000)) return;
     if (S.lastBell === todayISO()) return;
     S.lastBell = todayISO(); save();
-    var title = 'المذاكرة بعد نص ساعة';
-    var body = 'ميعاد المذاكرة الساعة ' + fmtClock(s) + '. جاهزة؟';
+    var title = 'المذاكرة بعد ربع ساعة';
+    var body = 'ميعاد المذاكرة الساعة ' + fmtClock(s) + '. جهزي حاجتك.';
     var notify = bellApi() === 'granted' && bellMode() === 'notify';
     if (notify) showNotification(title, body);
-    toast('⏰ ' + title + ' — ' + body, 12000);
-    document.title = '⏰ المذاكرة بعد نص ساعة · خطة البكالوريا';
+    bellAlarm(title, body);
+    document.title = '⏰ ' + title + ' · خطة البكالوريا';
+  }
+  /* منبه جوه الصفحة فيه زرار إقفال، بيشتغل لو الإشعارات مش متاحة أو الصفحة مفتوحة */
+  function bellAlarm(title, body){
+    var old = document.getElementById('bell-alarm');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    var d = document.createElement('div');
+    d.id = 'bell-alarm';
+    d.setAttribute('role', 'alert');
+    d.style.cssText = 'position:fixed;left:12px;right:12px;bottom:16px;z-index:9999;background:#0b1310;' +
+      'border:1px solid rgba(30,201,138,.55);border-radius:16px;padding:14px 16px;color:#eaf6f0;' +
+      'font-family:inherit;display:flex;align-items:center;gap:12px;box-shadow:0 10px 30px rgba(0,0,0,.5)';
+    var wrap = document.createElement('div');
+    wrap.style.cssText = 'flex:1;line-height:1.7';
+    var b = document.createElement('b');
+    b.style.cssText = 'display:block;font-size:15px';
+    b.textContent = '⏰ ' + title;
+    var sp = document.createElement('span');
+    sp.style.cssText = 'font-size:13px;color:#8ba69a';
+    sp.textContent = body;
+    wrap.appendChild(b); wrap.appendChild(sp);
+    var x = document.createElement('button');
+    x.type = 'button';
+    x.textContent = 'تم';
+    x.style.cssText = 'background:#1ec98a;color:#04160e;border:0;border-radius:12px;padding:9px 14px;font:inherit;font-weight:700';
+    x.addEventListener('click', function () { if (d.parentNode) d.parentNode.removeChild(d); });
+    d.appendChild(wrap); d.appendChild(x);
+    document.body.appendChild(d);
+    setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 5 * 60000);
   }
 
   /* ---------- 9ب. التجربة المجانية والقفل ---------- */
@@ -1399,6 +1427,7 @@
   wireSlotSelect();
   maybeSetup();
   setTimeout(function () { try { wireSetup(); maybeSetup(); } catch (e) {} }, 350);
+  checkBell();
   setInterval(checkBell, 30000);
   if (S.imported) { toast('نقلت تقدمك من النسخة القديمة'); }
 
