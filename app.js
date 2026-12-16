@@ -66,7 +66,7 @@
   var PART_SHORT = {s:'شرح', h:'حل'};
   var LENS = [15, 25, 45, 50, 60, 90];
   var DAY_TICKS = 10;
-  var TOTAL_TICKS = 200;
+  var TOTAL_TICKS = PLAN.length * DAY_TICKS;
   var DAY_NAMES = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
   var MONTH_NAMES = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 
@@ -643,7 +643,7 @@
     }
     return Math.max(1, idx);
   }
-  function currentDay(){ return clamp(todayIndex(), 1, 20); }
+  function currentDay(){ return clamp(todayIndex(), 1, PLAN.length); }
   function fmtDate(d){ return DAY_NAMES[d.getDay()] + ' ' + d.getDate() + ' ' + MONTH_NAMES[d.getMonth()]; }
   function fmtClock(d){ var h = d.getHours(), m = d.getMinutes(), ap = h < 12 ? 'ص' : 'م'; h = h % 12 || 12; return h + ':' + pad(m) + ' ' + ap; }
   function startClock(){
@@ -755,7 +755,7 @@
     $('#chip-streak').textContent = st + (st === 1 ? ' يوم' : ' يوم') + ' ورا بعض';
 
     var dots = '';
-    for (var i = 1; i <= 20; i++) {
+    for (var i = 1; i <= PLAN.length; i++) {
       var t = dayTicks(i);
       dots += '<i class="' + (t >= DAY_TICKS ? 'full' : t > 0 ? 'part' : '') + (i === d ? ' now' : '') + '"></i>';
     }
@@ -788,7 +788,7 @@
     if (!card) return;
     if (!S.rollover) { card.classList.add('hidden'); return; }
     var now = currentDay(), items = [];
-    for (var d = 1; d < now && d <= 20; d++) {
+    for (var d = 1; d < now && d <= PLAN.length; d++) {
       var day = PLAN[d - 1];
       ALL_SIDES.forEach(function (side) {
         ['s', 'h'].forEach(function (p) {
