@@ -568,3 +568,57 @@ html[data-theme="light"] .subj-sel{background-color:rgba(0,0,0,.03)}
 /* سعر قبل العرض */
 .price-was{font-size:13px;font-weight:600;color:var(--muted);text-decoration:line-through;margin-inline-end:4px}
 #lock-note b{color:var(--brand-ink)}
+
+/* ===== شاشة كبيرة (ديسكتوب): الخطة تملأ الشاشة ===== */
+@media (min-width:900px){
+  .topbar{padding-inline:28px}
+  .brand-text h1{font-size:19px}
+  .brand-text p{font-size:12px}
+  .tabs{justify-content:center;padding:8px 28px}
+  .tab{flex:0 1 200px;font-size:12.5px;padding:10px 8px}
+  body .trackbar{padding-inline:28px}
+  main{max-width:1600px;padding:20px 28px 0}
+  .foot{max-width:1600px;padding:0 28px}
+
+  /* الهيرو */
+  .hero-photo{aspect-ratio:auto;height:clamp(170px,20vh,230px)}
+  .hero-body{gap:22px;padding:0 24px 8px;margin-top:-30px}
+  .hero-day{font-size:28px}
+  .hero-date{font-size:13px}
+  .hero-ring{width:120px;height:120px}
+  .ring-center strong{font-size:23px}
+  .hero-dots{padding:12px 24px 16px}
+  .hero-dots i{height:6px}
+
+  /* مذاكرة النهاردة */
+  .today-grid{grid-template-columns:repeat(2,1fr);gap:12px}
+  .today-grid .light-card{grid-column:auto}
+  .subj-card{padding:15px}
+  .subj-name{font-size:14.5px}
+  .subj-topic{font-size:12.5px}
+
+  .stats{grid-template-columns:repeat(3,1fr);gap:10px}
+  .stat{padding:14px 10px}
+  .stat b{font-size:22px}
+
+  .cta-row{flex-direction:row;gap:12px}
+  .cta-row .btn{flex:1 1 0}
+
+  /* الخطة كلها */
+  .plan-list{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
+  .plan-list .block-head{grid-column:1/-1;margin:16px 2px 4px}
+
+  /* التايمر */
+  #view-timer > .card,#view-timer > .stats{max-width:840px;margin-inline:auto;width:100%}
+  .timer-ring{width:300px}
+
+  /* التقدم */
+  #view-progress.on{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;align-items:start}
+  #view-progress > .sec-title{grid-column:1/-1}
+  .heat{grid-template-columns:repeat(10,1fr)}
+}
+@media (min-width:1240px){
+  main{max-width:1680px}
+  .foot{max-width:1680px}
+  .today-grid{grid-template-columns:repeat(4,1fr)}
+}
